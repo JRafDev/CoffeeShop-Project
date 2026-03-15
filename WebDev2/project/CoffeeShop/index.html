@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Co. - Coffee Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="antialiased">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast flex items-center gap-3">
+        <i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white/80 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="flex flex-col items-center gap-4">
+            <div class="loader"></div>
+            <p class="text-amber-800 font-medium">Brewing your experience...</p>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app">
+        
+        <!-- Navigation -->
+        <nav class="sticky top-0 z-40 glass border-b border-amber-200/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-20">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="scrollToHome()">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-orange-700 flex items-center justify-center text-white shadow-lg">
+                            <i data-lucide="coffee" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-2xl font-bold bg-gradient-to-r from-amber-800 to-orange-700 bg-clip-text text-transparent">Brew & Co.</span>
+                    </div>
+
+                    <!-- Desktop Menu -->
+                    <div class="hidden md:flex items-center gap-8">
+                        <a href="#home" class="text-amber-900 font-medium hover:text-amber-700 transition-colors">Home</a>
+                        <a href="#products" class="text-amber-900/70 font-medium hover:text-amber-700 transition-colors">Products</a>
+                        <a href="#about" class="text-amber-900/70 font-medium hover:text-amber-700 transition-colors">About</a>
+                        <a href="#contact" class="text-amber-900/70 font-medium hover:text-amber-700 transition-colors">Contact</a>
+                    </div>
+
+                    <!-- Right Actions -->
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleOrderHistory()" class="hidden md:flex items-center gap-2 text-amber-900 hover:text-amber-700 font-medium transition-colors">
+                            <i data-lucide="history" class="w-5 h-5"></i>
+                            <span class="text-sm">Orders</span>
+                        </button>
+                        
+                        <button onclick="toggleCart()" class="relative p-2 rounded-full hover:bg-amber-100 transition-colors">
+                            <i data-lucide="shopping-bag" class="w-6 h-6 text-amber-900"></i>
+                            <span id="cart-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-orange-600 text-white text-xs font-bold rounded-full flex items-center justify-center transform scale-0 transition-transform">0</span>
+                        </button>
+
+                        <button onclick="openSettings()" class="hidden md:flex items-center gap-2 text-amber-900 hover:text-amber-700 font-medium transition-colors">
+                            <i data-lucide="settings" class="w-5 h-5"></i>
+                            <span class="text-sm">Settings</span>
+                        </button>
+
+                        <div class="hidden md:flex items-center gap-3 pl-4 border-l border-amber-200">
+                            <div class="w-8 h-8 rounded-full bg-amber-200 flex items-center justify-center">
+                                <i data-lucide="user" class="w-4 h-4 text-amber-800"></i>
+                            </div>
+                            <button onclick="logout()" class="text-sm text-amber-700 hover:text-amber-900 font-medium">Logout</button>
+                        </div>
+
+                        <!-- Mobile Menu Button -->
+                        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-amber-100">
+                            <i data-lucide="menu" class="w-6 h-6 text-amber-900"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden glass border-t border-amber-200/30">
+                <div class="px-4 py-4 space-y-3">
+                    <a href="#home" class="block py-2 text-amber-900 font-medium">Home</a>
+                    <a href="#products" class="block py-2 text-amber-900/70">Products</a>
+                    <a href="#about" class="block py-2 text-amber-900/70">About</a>
+                    <a href="#contact" class="block py-2 text-amber-900/70">Contact</a>
+                    <button onclick="toggleOrderHistory()" class="block w-full text-left py-2 text-amber-900/70">Order History</button>
+                    <button onclick="openSettings()" class="block w-full text-left py-2 text-amber-900/70">Settings</button>
+                    <button onclick="logout()" class="block w-full text-left py-2 text-red-600 font-medium">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="relative pt-12 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div class="reveal">
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 text-orange-800 text-sm font-semibold mb-6">
+                            <i data-lucide="star" class="w-4 h-4 fill-orange-600"></i>
+                            <span>#1 Rated Coffee Shop</span>
+                        </div>
+                        <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-amber-950 leading-tight mb-6">
+                            Enjoy your <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-700 to-orange-600">coffee</span> before your activity
+                        </h1>
+                        <p class="text-lg text-amber-800/70 mb-8 max-w-lg leading-relaxed">
+                            Boost your productivity and build your mood with a glass of coffee in the morning. We deliver the finest beans right to your doorstep.
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="scrollToProducts()" class="btn-primary px-8 py-4 rounded-full text-white font-semibold shadow-lg flex items-center gap-2">
+                                <span>Order Now</span>
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </button>
+                            <button onclick="scrollToProducts()" class="px-8 py-4 rounded-full border-2 border-amber-300 text-amber-800 font-semibold hover:bg-amber-50 transition-all flex items-center gap-2">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                                <span>View Menu</span>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-12 flex items-center gap-8">
+                            <div>
+                                <p class="text-3xl font-bold text-amber-900">20k+</p>
+                                <p class="text-sm text-amber-700/70">Happy Customers</p>
+                            </div>
+                            <div class="w-px h-12 bg-amber-200"></div>
+                            <div>
+                                <p class="text-3xl font-bold text-amber-900">50+</p>
+                                <p class="text-sm text-amber-700/70">Coffee Varieties</p>
+                            </div>
+                            <div class="w-px h-12 bg-amber-200"></div>
+                            <div>
+                                <p class="text-3xl font-bold text-amber-900">4.9</p>
+                                <p class="text-sm text-amber-700/70">Average Rating</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative reveal">
+                        <div class="relative rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-amber-200 to-orange-300 aspect-square">
+                            <img src="https://static.photos/coffee/800x800/42" alt="Coffee" class="w-full h-full object-cover mix-blend-overlay opacity-80">
+                            <div class="absolute inset-0 bg-gradient-to-t from-amber-900/30 to-transparent"></div>
+                            
+                            <!-- Floating Cards -->
+                            <div class="absolute top-8 right-8 glass rounded-2xl p-4 shadow-lg animate-bounce">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                        <i data-lucide="thermometer" class="w-5 h-5 text-orange-600"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-amber-800/70">Temperature</p>
+                                        <p class="font-bold text-amber-900">Hot / Cold</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute bottom-8 left-8 glass rounded-2xl p-4 shadow-lg">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <i data-lucide="star" class="w-4 h-4 text-yellow-500 fill-yellow-500"></i>
+                                    <span class="font-bold text-amber-900">4.9</span>
+                                    <span class="text-xs text-amber-700/70">(2.5k reviews)</span>
+                                </div>
+                                <p class="text-sm font-semibold text-amber-900">Caramel Macchiato</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Decorative Circle -->
+                        <div class="absolute -z-10 top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-br from-orange-200/50 to-amber-100/50 rounded-full blur-3xl"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="py-20 px-4 sm:px-6 lg:px-8 bg-white/50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-16 reveal">
+                    <h2 class="text-4xl font-bold text-amber-900 mb-4">Popular Coffee</h2>
+                    <p class="text-amber-700/70 max-w-2xl mx-auto">Explore our customers' favorite selections, crafted with premium beans and artisanal techniques.</p>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+                    <button onclick="filterProducts('all')" class="filter-btn active px-6 py-2.5 rounded-full bg-amber-800 text-white font-medium transition-all" data-filter="all">All</button>
+                    <button onclick="filterProducts('hot')" class="filter-btn px-6 py-2.5 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-all" data-filter="hot">Hot Coffee</button>
+                    <button onclick="filterProducts('cold')" class="filter-btn px-6 py-2.5 rounded-full bg-amber-100 text-amber-800 font-medium hover:bg-amber-200 transition-all" data-filter="cold">Cold Coffee</button>
+                </div>
+
+                <!-- Product Grid -->
+                <div id="product-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Products injected by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 px-4 sm:px-6 lg:px-8 bg-amber-50">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl font-bold text-amber-900 mb-4">About Brew & Co.</h2>
+                    <p class="text-lg text-amber-700/80 max-w-2xl mx-auto">We are a small artisan coffee shop with handcrafted beverages and fast delivery to your door. Founded in 2020, our passion is bringing quality coffee experiences to everyone.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 mb-12">
+                    <div class="p-8 rounded-2xl bg-white shadow-soft hover:shadow-lg transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                            <i data-lucide="book-open" class="w-7 h-7 text-amber-700"></i>
+                        </div>
+                        <h3 class="font-semibold text-xl text-amber-900 mb-3">Our Story</h3>
+                        <p class="text-amber-700/80 leading-relaxed">Founded in 2020, Brew & Co. started as a passion project to deliver quality coffee experiences. We've grown from a small idea to serving thousands of happy customers every month.</p>
+                    </div>
+                    <div class="p-8 rounded-2xl bg-white shadow-soft hover:shadow-lg transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                            <i data-lucide="leaf" class="w-7 h-7 text-amber-700"></i>
+                        </div>
+                        <h3 class="font-semibold text-xl text-amber-900 mb-3">Quality Beans</h3>
+                        <p class="text-amber-700/80 leading-relaxed">We source premium beans from sustainable farms and roast them carefully to preserve flavor in every cup. Each blend is crafted with precision and love.</p>
+                    </div>
+                    <div class="p-8 rounded-2xl bg-white shadow-soft hover:shadow-lg transition-shadow">
+                        <div class="w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center mb-4">
+                            <i data-lucide="zap" class="w-7 h-7 text-amber-700"></i>
+                        </div>
+                        <h3 class="font-semibold text-xl text-amber-900 mb-3">Fast Delivery</h3>
+                        <p class="text-amber-700/80 leading-relaxed">From order to door in under 30 minutes in our service area. Our dedicated team ensures your coffee arrives fresh and delicious, every single time.</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-8 md:p-12 text-white">
+                    <h3 class="text-2xl font-bold mb-4">Why Choose Us?</h3>
+                    <ul class="grid md:grid-cols-2 gap-4">
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="check" class="w-5 h-5 flex-shrink-0"></i>
+                            <span>Ethically sourced coffee beans</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="check" class="w-5 h-5 flex-shrink-0"></i>
+                            <span>Expert baristas with 10+ years experience</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="check" class="w-5 h-5 flex-shrink-0"></i>
+                            <span>Fresh delivery under 30 minutes</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="check" class="w-5 h-5 flex-shrink-0"></i>
+                            <span>24/7 customer support</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 px-4 sm:px-6 lg:px-8 bg-white/70">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl font-bold text-amber-900 mb-4">Contact Us</h2>
+                    <p class="text-lg text-amber-700/80 max-w-2xl mx-auto">Need help with an order? Have a question? We'd love to hear from you! Our team is here to assist 24/7.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8 mb-12">
+                    <div class="p-8 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 rounded-full bg-amber-600 flex items-center justify-center mb-4 text-white">
+                            <i data-lucide="mail" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-semibold text-amber-900 mb-2">Email</p>
+                        <p class="text-amber-700">hello@brewandco.com</p>
+                        <p class="text-sm text-amber-700/70 mt-2">Response within 24 hours</p>
+                    </div>
+                    <div class="p-8 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 rounded-full bg-amber-600 flex items-center justify-center mb-4 text-white">
+                            <i data-lucide="phone" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-semibold text-amber-900 mb-2">Phone</p>
+                        <p class="text-amber-700">+1 (555) 123-4567</p>
+                        <p class="text-sm text-amber-700/70 mt-2">Available 24/7</p>
+                    </div>
+                    <div class="p-8 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 hover:shadow-lg transition-shadow">
+                        <div class="w-12 h-12 rounded-full bg-amber-600 flex items-center justify-center mb-4 text-white">
+                            <i data-lucide="map-pin" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-semibold text-amber-900 mb-2">Location</p>
+                        <p class="text-amber-700">123 Coffee Lane, New York</p>
+                        <p class="text-sm text-amber-700/70 mt-2">Visit our flagship store</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-amber-950 text-amber-100 py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-amber-800 flex items-center justify-center">
+                            <i data-lucide="coffee" class="w-6 h-6 text-amber-200"></i>
+                        </div>
+                        <span class="text-2xl font-bold text-white">Brew & Co.</span>
+                    </div>
+                    <p class="text-amber-200/70 max-w-sm mb-6">Delivering happiness in every cup since 2020. Experience the finest artisan coffee from around the world.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-amber-200/70">
+                        <li><a href="#about" class="hover:text-white transition-colors">About Us</a></li>
+                        <li><a href="#products" class="hover:text-white transition-colors">Our Menu</a></li>
+                        <li><a href="#contact" class="hover:text-white transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-amber-200/70">
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> hello@brewandco.com</li>
+                        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> +1 (555) 123-4567</li>
+                        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> 123 Coffee Lane, NY</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-amber-900 text-center text-amber-200/50 text-sm">
+                <p>&copy; 2026 Brew & Co. All rights reserved. Made with ☕ and ❤️</p>
+            </div>
+        </footer>
+
+        <!-- ==================== CART MODAL ==================== -->
+        <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="toggleCart()"></div>
+            <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform duration-300 translate-x-full" id="cart-panel">
+                <div class="flex flex-col h-full">
+                    <div class="p-6 border-b border-amber-100 flex items-center justify-between bg-gradient-to-r from-amber-50 to-white">
+                        <div>
+                            <h3 class="text-2xl font-bold text-amber-900">Your Cart</h3>
+                            <p class="text-sm text-amber-700/70"><span id="cart-count">0</span> items selected</p>
+                        </div>
+                        <button onclick="toggleCart()" class="p-2 rounded-full hover:bg-amber-100 transition-colors">
+                            <i data-lucide="x" class="w-6 h-6 text-amber-900"></i>
+                        </button>
+                    </div>
+
+                    <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                        <!-- Cart items injected here -->
+                        <div class="text-center py-12 text-amber-700/50">
+                            <i data-lucide="shopping-bag" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                            <p>Your cart is empty</p>
+                            <button onclick="toggleCart(); scrollToProducts()" class="mt-4 text-amber-700 font-medium hover:underline">Browse Products</button>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-t border-amber-100 bg-amber-50/50">
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between text-amber-700">
+                                <span>Subtotal</span>
+                                <span id="cart-subtotal">₱0.00</span>
+                            </div>
+                            <div class="flex justify-between text-amber-700">
+                                <span>Delivery Fee</span>
+                                <span>₱50.00</span>
+                            </div>
+                            <div class="flex justify-between text-xl font-bold text-amber-900 pt-3 border-t border-amber-200">
+                                <span>Total</span>
+                                <span id="cart-total">₱0.00</span>
+                            </div>
+                        </div>
+                        <button onclick="proceedToCheckout()" id="checkout-btn" class="btn-primary w-full py-4 rounded-xl text-white font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Proceed to Checkout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PAYMENT MODAL ==================== -->
+        <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closePayment()"></div>
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-95 opacity-0" id="payment-content">
+                <div class="p-6 border-b border-amber-100 bg-gradient-to-r from-amber-50 to-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-amber-700"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-amber-900">Payment Method</h3>
+                    </div>
+                    <button onclick="closePayment()" class="p-2 rounded-full hover:bg-amber-100">
+                        <i data-lucide="x" class="w-5 h-5 text-amber-900"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Payment Options -->
+                    <div class="grid gap-3">
+                        <label class="flex items-center gap-4 p-4 rounded-xl border-2 border-amber-200 cursor-pointer hover:border-amber-400 hover:bg-amber-50 transition-all payment-option selected">
+                            <input type="radio" name="payment" value="card" class="w-5 h-5 text-amber-600" checked onchange="selectPayment(this)">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="credit-card" class="w-5 h-5 text-amber-700"></i>
+                                    <span class="font-semibold text-amber-900">Credit / Debit Card</span>
+                                </div>
+                                <p class="text-sm text-amber-700/70 ml-7">Visa, Mastercard, Amex</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-4 p-4 rounded-xl border-2 border-amber-200 cursor-pointer hover:border-amber-400 hover:bg-amber-50 transition-all payment-option">
+                            <input type="radio" name="payment" value="gcash" class="w-5 h-5 text-amber-600" onchange="selectPayment(this)">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-5 h-5 rounded bg-blue-500 flex items-center justify-center text-white text-xs font-bold">G</div>
+                                    <span class="font-semibold text-amber-900">GCash</span>
+                                </div>
+                                <p class="text-sm text-amber-700/70 ml-7">Mobile wallet payment</p>
+                            </div>
+                        </label>
+
+                        <label class="flex items-center gap-4 p-4 rounded-xl border-2 border-amber-200 cursor-pointer hover:border-amber-400 hover:bg-amber-50 transition-all payment-option">
+                            <input type="radio" name="payment" value="cod" class="w-5 h-5 text-amber-600" onchange="selectPayment(this)">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <i data-lucide="banknote" class="w-5 h-5 text-amber-700"></i>
+                                    <span class="font-semibold text-amber-900">Cash on Delivery</span>
+                                </div>
+                                <p class="text-sm text-amber-700/70 ml-7">Pay when you receive</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Card Form -->
+                    <div id="card-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-amber-900 mb-2">Card Number</label>
+                            <div class="relative">
+                                <input type="text" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="1234 5678 9012 3456" maxlength="19">
+                                <i data-lucide="credit-card" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-600/30"></i>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-amber-900 mb-2">Expiry Date</label>
+                                <input type="text" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-amber-900 mb-2">CVV</label>
+                                <input type="text" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-amber-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-amber-700">Total Amount</span>
+                            <span id="payment-total" class="text-2xl font-bold text-amber-900">₱0.00</span>
+                        </div>
+                        <button onclick="placeOrder()" class="btn-primary w-full py-4 rounded-xl text-white font-semibold shadow-lg flex items-center justify-center gap-2">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                            <span>Place Order Securely</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ORDER SUCCESS MODAL ==================== -->
+        <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-8 text-center transform scale-95 opacity-0" id="success-content">
+                <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+                    <i data-lucide="check" class="w-10 h-10 text-green-600"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-amber-900 mb-2">Order Placed Successfully!</h3>
+                <p class="text-amber-700/70 mb-6">Your coffee is being prepared with love. We'll deliver it to your doorstep soon.</p>
+                
+                <div class="bg-amber-50 rounded-2xl p-4 mb-6 text-left">
+                    <p class="text-sm text-amber-700 mb-1">Order ID</p>
+                    <p class="font-bold text-amber-900 text-lg" id="success-order-id">#ORD-12345</p>
+                    <p class="text-sm text-amber-700 mt-3 mb-1">Estimated Delivery</p>
+                    <p class="font-semibold text-amber-900">25-30 minutes</p>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="closeSuccess(); toggleOrderHistory()" class="flex-1 py-3 rounded-xl border-2 border-amber-200 text-amber-800 font-semibold hover:bg-amber-50">
+                        View Orders
+                    </button>
+                    <button onclick="closeSuccess(); scrollToHome()" class="flex-1 btn-primary py-3 rounded-xl text-white font-semibold">
+                        Continue Shopping
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ORDER HISTORY MODAL ==================== -->
+        <div id="history-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="toggleOrderHistory()"></div>
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+                <div class="p-6 border-b border-amber-100 bg-gradient-to-r from-amber-50 to-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                            <i data-lucide="history" class="w-5 h-5 text-amber-700"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-amber-900">Order History</h3>
+                    </div>
+                    <button onclick="toggleOrderHistory()" class="p-2 rounded-full hover:bg-amber-100">
+                        <i data-lucide="x" class="w-5 h-5 text-amber-900"></i>
+                    </button>
+                </div>
+                
+                <div id="history-list" class="flex-1 overflow-y-auto p-6 space-y-4">
+                    <!-- History items injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SETTINGS MODAL ==================== -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeSettings()"></div>
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden">
+                <div class="p-5 border-b bg-amber-50 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-xl font-bold text-amber-900">Account Settings</h3>
+                        <p class="text-sm text-amber-700">Manage your account, password, email, and delivery address</p>
+                    </div>
+                    <button onclick="closeSettings()" class="p-2 rounded-full hover:bg-amber-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
+                    <div class="space-y-3">
+                        <label class="text-sm font-medium text-amber-900">Email Address</label>
+                        <input id="settings-email" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="Update email">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-medium text-amber-900">Password</label>
+                        <input id="settings-password" type="password" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="Update password">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-medium text-amber-900">Full Name</label>
+                        <input id="settings-name" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="Your full name">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-medium text-amber-900">Phone Number</label>
+                        <input id="settings-phone" class="input-coffee w-full px-4 py-3 rounded-xl" placeholder="Your phone number">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-medium text-amber-900">Delivery Address</label>
+                        <textarea id="settings-address" class="input-coffee w-full px-4 py-3 rounded-xl" rows="4" placeholder="Street, city, postal code..."></textarea>
+                    </div>
+                    <div class="flex justify-end gap-3 pt-4 border-t border-amber-200">
+                        <button onclick="closeSettings()" class="px-6 py-2.5 rounded-xl border-2 border-amber-300 font-medium text-amber-700 hover:bg-amber-50">Cancel</button>
+                        <button onclick="saveSettings()" class="px-6 py-2.5 rounded-xl btn-primary text-white font-medium">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="./script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
